@@ -9,7 +9,7 @@ Built with Angular 17 as a technical assessment for the Front-End Developer role
 ```bash
 # Clone the repo
 git clone https://github.com/PietAlex/epcon-assessment.git
-cd epcon-acceptance-flow
+cd epcon-assessment
 
 # Install dependencies
 npm install
