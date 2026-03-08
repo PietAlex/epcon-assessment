@@ -1,0 +1,69 @@
+<!-- Read-only view for locations already accepted by someone else -->
+<div class="detail" *ngIf="isAcceptedByOther">
+    <div class="detail__section">
+        <div class="detail__row">
+            <div class="detail__field">
+                <span class="detail__label">Accepted Screenings</span>
+                <span class="detail__value" [class.detail__value--modified]="hasModifiedValues">
+                    {{ acceptedScreenings }}
+                    <span class="detail__original" *ngIf="location.modifiedScreenings !== undefined">
+                        / {{ originalScreenings }}
+                    </span>
+                </span>
+            </div>
+            <div class="detail__field">
+                <span class="detail__label">Accepted Deadline</span>
+                <span class="detail__value" [class.detail__value--modified]="hasModifiedValues">
+                    {{ formatDate(acceptedDeadline) }}
+                    <span class="detail__original" *ngIf="location.modifiedDeadline !== undefined">
+                        / {{ formatDate(originalDeadline) }}
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Editable view for open locations -->
+<div class="detail" *ngIf="isOpen">
+    <!-- Accept / Decline buttons -->
+    <div class="detail__actions">
+        <button class="btn btn--accept" [class.btn--active]="location.userAction === 'accept'" (click)="onAccept()">
+            Accept
+        </button>
+        <button class="btn btn--decline" [class.btn--active]="location.userAction === 'decline'" (click)="onDecline()">
+            Decline
+        </button>
+    </div>
+
+    <!-- Editable fields (only shown after accepting) -->
+    <div class="detail__section" *ngIf="location.userAction === 'accept'">
+        <div class="detail__row">
+            <div class="detail__field">
+                <label class="detail__label" [attr.for]="'screenings-' + location.id">
+                    Target screenings
+                </label>
+                <input class="detail__input" type="number" [id]="'screenings-' + location.id"
+                    [value]="currentScreenings" [min]="0" (change)="onScreeningsChange($event)" />
+                <span class="detail__hint" *ngIf="hasUserModifiedScreenings">
+                    Original: {{ originalScreenings }}
+                </span>
+            </div>
+            <div class="detail__field">
+                <label class="detail__label" [attr.for]="'deadline-' + location.id">
+                    Deadline
+                </label>
+                <input class="detail__input" type="date" [id]="'deadline-' + location.id" [value]="currentDeadline"
+                    (change)="onDeadlineChange($event)" />
+                <span class="detail__hint" *ngIf="hasUserModifiedDeadline">
+                    Original: {{ formatDate(originalDeadline) }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Declined message -->
+    <div class="detail__declined-msg" *ngIf="location.userAction === 'decline'">
+        <p>This location will be declined when you submit.</p>
+    </div>
+</div>

@@ -1,52 +1,77 @@
-// === Design Tokens (from Figma) ===
+// === Design Tokens ===
 :root {
-  // Colors
-  --color-primary: #2BB89A;        // Teal/green — CTAs, active states
-  --color-primary-dark: #249E85;
-  --color-accepted: #2BB89A;       // Green status text
-  --color-open: #2BB89A;
-  --color-declined: #DC3545;
-  --color-modified: #DC3545;       // Red for changed values
-  --color-warning: #E8590C;        // Orange warning triangle
-  --color-text: #1A1A1A;
-  --color-text-secondary: #6B7280;
-  --color-border: #E5E7EB;
-  --color-background: #FFFFFF;
-  --color-background-hover: #F9FAFB;
+    // Colors
+    --color-primary: #2BB89A;
+    --color-primary-dark: #249E85;
+    --color-primary-light: rgba(43, 184, 154, 0.08);
+    --color-accepted: #2BB89A;
+    --color-open: #2BB89A;
+    --color-declined: #DC3545;
+    --color-modified: #DC3545;
+    --color-warning: #E8590C;
+    --color-text: #1A1A1A;
+    --color-text-secondary: #6B7280;
+    --color-border: #E5E7EB;
+    --color-background: #FFFFFF;
+    --color-background-hover: #F9FAFB;
+    --color-detail-bg: #F7F8FA;
 
-  // Typography
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-size-xs: 0.75rem;    // 12px
-  --font-size-sm: 0.875rem;   // 14px
-  --font-size-base: 1rem;     // 16px
-  --font-size-lg: 1.25rem;    // 20px
-  --font-size-xl: 1.5rem;     // 24px
+    // Typography
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
 
-  // Spacing
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
+    // Spacing
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
 
-  // Layout
-  --panel-width: 420px;
-  --border-radius: 8px;
+    // Layout
+    --panel-width: 420px;
+    --border-radius: 8px;
+    --border-radius-sm: 6px;
+    --shadow-panel: 2px 0 16px rgba(0, 0, 0, 0.1);
+    --shadow-dialog: 0 8px 30px rgba(0, 0, 0, 0.15);
 }
 
 // === Reset ===
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-html, body {
-  height: 100%;
-  font-family: var(--font-family);
-  font-size: var(--font-size-base);
-  color: var(--color-text);
-  -webkit-font-smoothing: antialiased;
+html,
+body {
+    height: 100%;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// === Scrollbar styling (subtle, matches Figma's clean look) ===
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+
+    &:hover {
+        background: var(--color-text-secondary);
+    }
 }

@@ -1,0 +1,50 @@
+<div class="card" [class.card--selected]="isSelected" [class.card--accepted]="isAcceptedByOther"
+    [class.card--user-accepted]="location.userAction === 'accept'"
+    [class.card--user-declined]="location.userAction === 'decline'" (click)="onSelect()">
+    <!-- Status badge for previously accepted locations -->
+    <div class="card__status" *ngIf="isAcceptedByOther">
+        <span class="card__status-badge card__status-badge--accepted">
+            <span *ngIf="hasModifiedValues" class="card__warning">⚠</span>
+            Accepted
+        </span>
+        <span class="card__status-meta">
+            {{ location.acceptedBy }} - {{ formatDate(location.acceptedDate!) }}
+        </span>
+    </div>
+
+    <!-- Status badge for open locations -->
+    <div class="card__status" *ngIf="isOpen && !location.userAction">
+        <span class="card__status-badge card__status-badge--open">Open</span>
+    </div>
+
+    <!-- User action badge -->
+    <div class="card__status" *ngIf="location.userAction">
+        <span class="card__status-badge" [class.card__status-badge--user-accepted]="location.userAction === 'accept'"
+            [class.card__status-badge--user-declined]="location.userAction === 'decline'">
+            {{ userActionLabel }}
+        </span>
+    </div>
+
+    <!-- Location info -->
+    <div class="card__body">
+        <div class="card__header">
+            <h3 class="card__name">{{ location.name }}</h3>
+            <span class="card__chevron">›</span>
+        </div>
+
+        <div class="card__details">
+            <div class="card__detail">
+                <span class="card__label">Screenings</span>
+                <span class="card__value" [class.card__value--modified]="hasModifiedValues">
+                    {{ displayScreenings }}
+                </span>
+            </div>
+            <div class="card__detail">
+                <span class="card__label">Deadline</span>
+                <span class="card__value" [class.card__value--modified]="hasModifiedValues">
+                    {{ displayDeadline }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
