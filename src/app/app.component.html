@@ -1,4 +1,13 @@
 <div class="app-shell">
   <app-map-background />
-  <app-location-panel />
+
+  <!-- Desktop: side panel -->
+  <div class="desktop-only">
+    <app-location-panel />
+  </div>
+
+  <!-- Mobile: bottom sheet -->
+  <div class="mobile-only">
+    <app-bottom-sheet />
+  </div>
 </div>

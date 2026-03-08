@@ -1,0 +1,59 @@
+<!-- Reopen button when sheet is collapsed -->
+<button class="reopen-btn" *ngIf="sheetState === 'collapsed'" (click)="reopen()">
+    Show locations ({{ acceptedCount() }}/{{ totalCount() }})
+</button>
+
+<!-- The sheet itself -->
+<div class="sheet" #sheet [class.sheet--expanded]="sheetState === 'expanded'"
+    [class.sheet--collapsed]="sheetState === 'collapsed'">
+    <!-- Drag handle -->
+    <div class="sheet__handle-area" #handle (touchstart)="onTouchStart($event)"
+        (click)="sheetState === 'peeked' ? expand() : peek()">
+        <div class="sheet__handle-bar"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="sheet__header">
+        <div class="sheet__title-row">
+            <h1 class="sheet__region">{{ region() }}</h1>
+            <span class="sheet__counter">{{ acceptedCount() }}/{{ totalCount() }} Accepted</span>
+            <button class="sheet__close" *ngIf="sheetState === 'expanded'" (click)="close()" aria-label="Close panel">
+                ×
+            </button>
+        </div>
+        <p class="sheet__description">{{ description() }}</p>
+    </div>
+
+    <!-- Scrollable location list -->
+    <div class="sheet__content">
+        <div *ngFor="let location of locations(); trackBy: trackByLocationId">
+            <app-location-card [location]="location" [isSelected]="selectedLocation()?.id === location.id"
+                (selected)="onSelectLocation($event)" />
+
+            <app-location-detail *ngIf="selectedLocation()?.id === location.id" [location]="location"
+                (accept)="onAccept($event)" (decline)="onDecline($event)"
+                (screeningsChanged)="onScreeningsChanged($event)" (deadlineChanged)="onDeadlineChanged($event)" />
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="sheet__footer">
+        <button class="btn btn--decline-all" (click)="onDeclineAll()">
+            Decline all
+        </button>
+        <button class="btn btn--submit" [disabled]="!canSubmit()" (click)="onSubmit()">
+            Confirm choices
+        </button>
+    </div>
+
+    <!-- Decline all confirmation -->
+    <div class="sheet__overlay" *ngIf="showDeclineAllConfirm">
+        <div class="sheet__confirm-dialog">
+            <p>Are you sure you want to decline all open locations?</p>
+            <div class="sheet__confirm-actions">
+                <button class="btn btn--cancel" (click)="cancelDeclineAll()">Cancel</button>
+                <button class="btn btn--decline" (click)="confirmDeclineAll()">Yes, decline all</button>
+            </div>
+        </div>
+    </div>
+</div>

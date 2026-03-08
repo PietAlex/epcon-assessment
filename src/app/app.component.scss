@@ -4,3 +4,20 @@
   position: relative;
   overflow: hidden;
 }
+
+// Responsive breakpoint: 768px
+.desktop-only {
+  display: block;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.mobile-only {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
