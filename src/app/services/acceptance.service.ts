@@ -19,13 +19,29 @@ const MOCK_DATA: WorkPackage = {
             deadline: '2026-04-21',
             acceptedBy: 'Carlo Mendoza',
             acceptedDate: '2026-04-21',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
         },
         {
             id: 'loc-002',
             name: 'Davao Region',
             status: 'open',
             screenings: 2000,
-            deadline: '2026-05-31',
+            deadline: '2026-04-21',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
         },
         {
             id: 'loc-003',
@@ -37,31 +53,74 @@ const MOCK_DATA: WorkPackage = {
             acceptedDate: '2026-04-21',
             modifiedScreenings: 1000,
             modifiedDeadline: '2026-05-30',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
         },
         {
             id: 'loc-004',
             name: 'Central Visayas',
-            status: 'open',
+            status: 'accepted',
             screenings: 2000,
             deadline: '2026-04-21',
+            acceptedBy: 'Santos Lavarias',
+            acceptedDate: '2026-04-21',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
         },
         {
             id: 'loc-005',
             name: 'Western Visayas',
             status: 'open',
             screenings: 2000,
-            deadline: '2026-05-15',
+            deadline: '2026-06-30',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
+        },
+        {
+            id: 'loc-006',
+            name: 'Western Visayas',
+            status: 'declined',
+            screenings: 2000,
+            deadline: '2026-04-21',
+            declinedBy: 'Carlo Mendoza',
+            declinedDate: '2026-04-21',
+            metadata: {
+                barangay: 'Pias',
+                barangayCode: '29588',
+                municipality: 'General Tinio',
+                province: 'Nueva Ecija',
+                region: 'Central Luzon (Region III)',
+                island: 'Luzon',
+            },
         },
     ],
 };
 
 @Injectable({ providedIn: 'root' })
 export class AcceptanceService {
-    // --- State ---
+    // State
     private workPackage = signal<WorkPackage>(structuredClone(MOCK_DATA));
     private selectedLocationId = signal<string | null>(null);
 
-    // --- Public reads ---
+    // Public reads
     readonly region = computed(() => this.workPackage().region);
     readonly description = computed(() => this.workPackage().description);
     readonly locations = computed(() => this.workPackage().locations);
@@ -73,34 +132,52 @@ export class AcceptanceService {
     });
 
     readonly acceptedCount = computed(
-        () => this.locations().filter((loc) => loc.status === 'accepted').length
+        () =>
+            this.locations().filter(
+                (loc) => loc.status === 'accepted' || loc.userAction === 'accept' || loc.userAction === 'partial-accept'
+            ).length
     );
 
     readonly totalCount = computed(() => this.locations().length);
 
     readonly canSubmit = computed(() =>
         this.locations().some(
-            (loc) => loc.userAction === 'accept' || loc.userAction === 'decline'
+            (loc) =>
+                loc.userAction === 'accept' ||
+                loc.userAction === 'partial-accept' ||
+                loc.userAction === 'decline'
         )
     );
 
-    // --- Actions ---
+    // Actions
     selectLocation(id: string | null): void {
         this.selectedLocationId.set(id);
     }
 
-    acceptLocation(id: string): void {
+    acceptLocation(
+        id: string,
+        screenings?: number,
+        deadline?: string,
+        comment?: string
+    ): void {
         this.updateLocation(id, (loc) => {
-            loc.userAction = 'accept';
+            const isModified =
+                (screenings !== undefined && screenings !== loc.screenings) ||
+                (deadline !== undefined && deadline !== loc.deadline);
+
+            loc.userAction = isModified ? 'partial-accept' : 'accept';
+            loc.userScreenings = screenings;
+            loc.userDeadline = deadline;
+            loc.userComment = comment;
         });
     }
 
     declineLocation(id: string): void {
         this.updateLocation(id, (loc) => {
             loc.userAction = 'decline';
-            // Clear any user edits when declining
             loc.userScreenings = undefined;
             loc.userDeadline = undefined;
+            loc.userComment = undefined;
         });
     }
 
@@ -111,30 +188,27 @@ export class AcceptanceService {
                 loc.userAction = 'decline';
                 loc.userScreenings = undefined;
                 loc.userDeadline = undefined;
+                loc.userComment = undefined;
             }
         });
         this.workPackage.set(current);
     }
 
-    updateLocationScreenings(id: string, value: number): void {
+    clearUserAction(id: string): void {
         this.updateLocation(id, (loc) => {
-            loc.userScreenings = value;
-        });
-    }
-
-    updateLocationDeadline(id: string, value: string): void {
-        this.updateLocation(id, (loc) => {
-            loc.userDeadline = value;
+            loc.userAction = undefined;
+            loc.userScreenings = undefined;
+            loc.userDeadline = undefined;
+            loc.userComment = undefined;
         });
     }
 
     submitChoices(): void {
-        // In a real app, this would POST to an API
         console.log('Submitting choices:', this.locations());
         alert('Choices submitted successfully!');
     }
 
-    // --- Private helpers ---
+    // Private helpers
     private updateLocation(
         id: string,
         updater: (loc: LocationAssignment) => void

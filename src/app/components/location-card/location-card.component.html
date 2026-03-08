@@ -1,8 +1,8 @@
-<div class="card" [class.card--selected]="isSelected" [class.card--accepted]="isAcceptedByOther"
-    [class.card--user-accepted]="location.userAction === 'accept'"
+<div class="card" [class.card--selected]="isSelected" [class.card--user-accepted]="location.userAction === 'accept'"
+    [class.card--user-partial]="location.userAction === 'partial-accept'"
     [class.card--user-declined]="location.userAction === 'decline'" (click)="onSelect()">
-    <!-- Status badge for previously accepted locations -->
-    <div class="card__status" *ngIf="isAcceptedByOther">
+    <!-- Status: Accepted by someone else -->
+    <div class="card__status" *ngIf="isAcceptedByOther && !location.userAction">
         <span class="card__status-badge card__status-badge--accepted">
             <span *ngIf="hasModifiedValues" class="card__warning">⚠</span>
             Accepted
@@ -12,14 +12,26 @@
         </span>
     </div>
 
-    <!-- Status badge for open locations -->
+    <!-- Status: Declined by someone else -->
+    <div class="card__status" *ngIf="isDeclinedByOther && !location.userAction">
+        <span class="card__status-badge card__status-badge--declined">
+            <span class="card__warning">⚠</span>
+            DECLINED
+        </span>
+        <span class="card__status-meta">
+            {{ location.declinedBy }} - {{ formatDate(location.declinedDate!) }}
+        </span>
+    </div>
+
+    <!-- Status: Open -->
     <div class="card__status" *ngIf="isOpen && !location.userAction">
         <span class="card__status-badge card__status-badge--open">Open</span>
     </div>
 
-    <!-- User action badge -->
+    <!-- Status: User's own action -->
     <div class="card__status" *ngIf="location.userAction">
         <span class="card__status-badge" [class.card__status-badge--user-accepted]="location.userAction === 'accept'"
+            [class.card__status-badge--user-partial]="location.userAction === 'partial-accept'"
             [class.card__status-badge--user-declined]="location.userAction === 'decline'">
             {{ userActionLabel }}
         </span>

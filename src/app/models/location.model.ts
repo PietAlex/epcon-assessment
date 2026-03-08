@@ -6,24 +6,39 @@ export interface LocationAssignment {
     description?: string;
     status: LocationStatus;
 
-    // Planning data
+    // Planning data (original values)
     screenings: number;
-    deadline: string; // ISO date string, e.g. '2026-04-21'
+    deadline: string;
 
-    // When accepted by someone else, these reflect their values
+    // Accepted by someone else
     acceptedBy?: string;
     acceptedDate?: string;
 
-    // When the accepting user modifies the original values
+    // Declined by someone else
+    declinedBy?: string;
+    declinedDate?: string;
+
+    // When the acceptor modified the original values
     modifiedScreenings?: number;
     modifiedDeadline?: string;
 
-    // The current user's action during this acceptance flow
-    userAction?: 'accept' | 'decline';
-
-    // User's adjusted values (if they change screenings or deadline)
+    // The current user's action during this flow
+    userAction?: 'accept' | 'partial-accept' | 'decline';
     userScreenings?: number;
     userDeadline?: string;
+    userComment?: string;
+
+    // Location metadata (shown in detail view)
+    metadata?: LocationMetadata;
+}
+
+export interface LocationMetadata {
+    barangay?: string;
+    barangayCode?: string;
+    municipality?: string;
+    province?: string;
+    region?: string;
+    island?: string;
 }
 
 export interface WorkPackage {

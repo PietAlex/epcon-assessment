@@ -15,12 +15,16 @@ export class LocationCardComponent {
 
   @Output() selected = new EventEmitter<string>();
 
+  get isOpen(): boolean {
+    return this.location.status === 'open';
+  }
+
   get isAcceptedByOther(): boolean {
     return this.location.status === 'accepted';
   }
 
-  get isOpen(): boolean {
-    return this.location.status === 'open';
+  get isDeclinedByOther(): boolean {
+    return this.location.status === 'declined';
   }
 
   get hasModifiedValues(): boolean {
@@ -46,7 +50,14 @@ export class LocationCardComponent {
 
   get userActionLabel(): string | null {
     if (!this.location.userAction) return null;
-    return this.location.userAction === 'accept' ? 'You accepted' : 'You declined';
+    switch (this.location.userAction) {
+      case 'accept':
+        return 'You accepted';
+      case 'partial-accept':
+        return 'You partially accepted';
+      case 'decline':
+        return 'You declined';
+    }
   }
 
   onSelect(): void {

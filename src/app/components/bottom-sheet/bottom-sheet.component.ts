@@ -10,6 +10,8 @@ import { CommonModule } from '@angular/common';
 import { AcceptanceService } from '../../services/acceptance.service';
 import { LocationCardComponent } from '../location-card/location-card.component';
 import { LocationDetailComponent } from '../location-detail/location-detail.component';
+import { AcceptDialogComponent, AcceptResult } from '../accept-dialog/accept-dialog.component';
+import { DeclineDialogComponent } from '../decline-dialog/decline-dialog.component';
 import { LocationAssignment } from '../../models/location.model';
 
 type SheetState = 'peeked' | 'expanded' | 'collapsed';
@@ -17,7 +19,13 @@ type SheetState = 'peeked' | 'expanded' | 'collapsed';
 @Component({
   selector: 'app-bottom-sheet',
   standalone: true,
-  imports: [CommonModule, LocationCardComponent, LocationDetailComponent],
+  imports: [
+    CommonModule,
+    LocationCardComponent,
+    LocationDetailComponent,
+    AcceptDialogComponent,
+    DeclineDialogComponent,
+  ],
   templateUrl: './bottom-sheet.component.html',
   styleUrl: './bottom-sheet.component.scss',
 })
@@ -25,7 +33,6 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
   private acceptance = inject(AcceptanceService);
 
   @ViewChild('sheet') sheetRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('handle') handleRef!: ElementRef<HTMLDivElement>;
 
   // Service bindings
   region = this.acceptance.region;
@@ -36,9 +43,13 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
   totalCount = this.acceptance.totalCount;
   canSubmit = this.acceptance.canSubmit;
 
-  // Sheet state
+  // View and sheet state
+  view: 'list' | 'detail' = 'list';
   sheetState: SheetState = 'peeked';
+  showAcceptDialog = false;
+  showDeclineDialog = false;
   showDeclineAllConfirm = false;
+  dialogLocationId: string | null = null;
 
   // Drag tracking
   private isDragging = false;
@@ -46,13 +57,9 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
   private currentTranslateY = 0;
   private sheetHeight = 0;
 
-  // Snap positions as percentage of viewport height from the bottom
-  // Peeked: sheet peeks 35% up from bottom
-  // Expanded: sheet covers 92% of viewport
   private readonly PEEK_PERCENT = 35;
   private readonly EXPANDED_PERCENT = 92;
 
-  // Bound event handlers (needed for proper removal)
   private boundOnTouchMove = this.onTouchMove.bind(this);
   private boundOnTouchEnd = this.onTouchEnd.bind(this);
 
@@ -65,7 +72,7 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     document.removeEventListener('touchend', this.boundOnTouchEnd);
   }
 
-  // --- Sheet controls ---
+  // Sheet controls
 
   expand(): void {
     this.sheetState = 'expanded';
@@ -87,15 +94,16 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     this.updateSheetPosition(true);
   }
 
-  // --- Touch drag handling ---
+  // Touch drag
 
   onTouchStart(event: TouchEvent): void {
+    if (this.view === 'detail') return; // Don't drag in detail view
+
     this.isDragging = true;
     this.startY = event.touches[0].clientY;
     this.sheetHeight = window.innerHeight;
 
     const sheet = this.sheetRef.nativeElement;
-    // Get current translateY from the computed transform
     const transform = getComputedStyle(sheet).transform;
     if (transform && transform !== 'none') {
       const matrix = new DOMMatrixReadOnly(transform);
@@ -103,7 +111,6 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     }
 
     sheet.style.transition = 'none';
-
     document.addEventListener('touchmove', this.boundOnTouchMove, { passive: false });
     document.addEventListener('touchend', this.boundOnTouchEnd);
   }
@@ -114,10 +121,8 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
 
     const deltaY = event.touches[0].clientY - this.startY;
     const newTranslateY = this.currentTranslateY + deltaY;
-
-    // Clamp: don't let sheet go higher than expanded position
     const minTranslate = this.getTranslateForState('expanded');
-    const maxTranslate = this.sheetHeight; // fully off screen
+    const maxTranslate = this.sheetHeight;
     const clamped = Math.max(minTranslate, Math.min(maxTranslate, newTranslateY));
 
     this.sheetRef.nativeElement.style.transform = `translateY(${clamped}px)`;
@@ -133,59 +138,76 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     const sheet = this.sheetRef.nativeElement;
     sheet.style.transition = '';
 
-    // Determine which snap point to go to based on current position
-    const transform = getComputedStyle(sheet).transform;
-    let currentY = this.sheetHeight;
-    if (transform && transform !== 'none') {
-      const matrix = new DOMMatrixReadOnly(transform);
-      currentY = matrix.m42;
-    }
-
-    const peekY = this.getTranslateForState('peeked');
-    const expandedY = this.getTranslateForState('expanded');
-    const midPoint = (peekY + expandedY) / 2;
-
-    // Also detect velocity for quick flicks
     const endY = event.changedTouches[0].clientY;
     const dragDistance = endY - this.startY;
 
     if (dragDistance > 100 && this.sheetState === 'peeked') {
-      // Flicked down from peeked — collapse
       this.close();
     } else if (dragDistance > 100 && this.sheetState === 'expanded') {
-      // Flicked down from expanded — go to peeked
       this.peek();
     } else if (dragDistance < -80) {
-      // Flicked up — expand
       this.expand();
-    } else if (currentY < midPoint) {
-      this.expand();
-    } else if (currentY < this.sheetHeight - 50) {
-      this.peek();
     } else {
-      this.close();
+      // Snap back
+      this.updateSheetPosition(true);
     }
   }
 
-  // --- Location actions (same as panel) ---
+  // Navigation
 
   onSelectLocation(id: string): void {
-    const currentId = this.selectedLocation()?.id;
-    this.acceptance.selectLocation(currentId === id ? null : id);
-
-    // Auto-expand when selecting a location
-    if (this.sheetState === 'peeked') {
-      this.expand();
-    }
+    this.acceptance.selectLocation(id);
+    this.view = 'detail';
+    this.expand();
   }
 
-  onAccept(id: string): void {
-    this.acceptance.acceptLocation(id);
+  onBackToList(): void {
+    this.acceptance.selectLocation(null);
+    this.view = 'list';
   }
 
-  onDecline(id: string): void {
+  // Accept flow
+
+  onAcceptClicked(id: string): void {
+    this.dialogLocationId = id;
+    this.showAcceptDialog = true;
+  }
+
+  onAcceptConfirmed(result: AcceptResult): void {
+    this.acceptance.acceptLocation(
+      result.id,
+      result.screenings,
+      result.deadline,
+      result.comment || undefined
+    );
+    this.showAcceptDialog = false;
+    this.dialogLocationId = null;
+  }
+
+  onAcceptCancelled(): void {
+    this.showAcceptDialog = false;
+    this.dialogLocationId = null;
+  }
+
+  // Decline flow
+
+  onDeclineClicked(id: string): void {
+    this.dialogLocationId = id;
+    this.showDeclineDialog = true;
+  }
+
+  onDeclineConfirmed(id: string): void {
     this.acceptance.declineLocation(id);
+    this.showDeclineDialog = false;
+    this.dialogLocationId = null;
   }
+
+  onDeclineCancelled(): void {
+    this.showDeclineDialog = false;
+    this.dialogLocationId = null;
+  }
+
+  // Decline all
 
   onDeclineAll(): void {
     this.showDeclineAllConfirm = true;
@@ -200,14 +222,6 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     this.showDeclineAllConfirm = false;
   }
 
-  onScreeningsChanged(event: { id: string; value: number }): void {
-    this.acceptance.updateLocationScreenings(event.id, event.value);
-  }
-
-  onDeadlineChanged(event: { id: string; value: string }): void {
-    this.acceptance.updateLocationDeadline(event.id, event.value);
-  }
-
   onSubmit(): void {
     this.acceptance.submitChoices();
   }
@@ -216,7 +230,7 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     return location.id;
   }
 
-  // --- Helpers ---
+  // Helpers
 
   private getTranslateForState(state: SheetState): number {
     const vh = window.innerHeight;
@@ -243,7 +257,6 @@ export class BottomSheetComponent implements AfterViewInit, OnDestroy {
     const translateY = this.getTranslateForState(this.sheetState);
     sheet.style.transform = `translateY(${translateY}px)`;
 
-    // Re-enable transitions after a frame if we disabled them
     if (!animate) {
       requestAnimationFrame(() => {
         sheet.style.transition = '';

@@ -21,6 +21,12 @@
         pointer-events: none;
     }
 
+    &--detail {
+        transform: translateY(0) !important;
+        height: 100vh;
+        border-radius: 0;
+    }
+
     &__handle-area {
         display: flex;
         justify-content: center;

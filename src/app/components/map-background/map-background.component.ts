@@ -23,7 +23,7 @@ L.Marker.prototype.options.icon = defaultIcon;
   styleUrl: './map-background.component.scss',
 })
 export class MapBackgroundComponent implements AfterViewInit, OnDestroy {
-  private map: L.Map | null = null;
+  private map: L.Map | null = null; 
 
   ngAfterViewInit(): void {
     this.initMap();
@@ -38,13 +38,12 @@ export class MapBackgroundComponent implements AfterViewInit, OnDestroy {
 
   private initMap(): void {
     this.map = L.map('map', {
-      center: [13.5, 122.5], // Philippines center
-      zoom: 7,
-      zoomControl: false,     // We'll position it ourselves
+      center: [14.885, 120.99],
+      zoom: 9,
+      zoomControl: false,
       attributionControl: true,
     });
 
-    // OpenStreetMap tiles — free, no API key needed
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 18,

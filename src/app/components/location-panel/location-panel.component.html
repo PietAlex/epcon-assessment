@@ -1,37 +1,36 @@
 <aside class="panel">
-    <!-- Panel Header -->
-    <div class="panel__header">
-        <div class="panel__title-row">
-            <h1 class="panel__region">{{ region() }}</h1>
-            <span class="panel__counter">{{ acceptedCount() }}/{{ totalCount() }} Accepted</span>
+    <!-- LIST VIEW -->
+    <ng-container *ngIf="view === 'list'">
+        <div class="panel__header">
+            <div class="panel__title-row">
+                <h1 class="panel__region">{{ region() }}</h1>
+                <span class="panel__counter">{{ acceptedCount() }}/{{ totalCount() }} Accepted</span>
+            </div>
+            <p class="panel__description">{{ description() }}</p>
         </div>
-        <p class="panel__description">{{ description() }}</p>
-    </div>
 
-    <!-- Location List -->
-    <div class="panel__list">
-        <div *ngFor="let location of locations(); trackBy: trackByLocationId">
-            <app-location-card [location]="location" [isSelected]="selectedLocation()?.id === location.id"
-                (selected)="onSelectLocation($event)" />
-
-            <!-- Inline detail/edit area when selected -->
-            <app-location-detail *ngIf="selectedLocation()?.id === location.id" [location]="location"
-                (accept)="onAccept($event)" (decline)="onDecline($event)"
-                (screeningsChanged)="onScreeningsChanged($event)" (deadlineChanged)="onDeadlineChanged($event)" />
+        <div class="panel__list">
+            <app-location-card *ngFor="let location of locations(); trackBy: trackByLocationId" [location]="location"
+                [isSelected]="false" (selected)="onSelectLocation($event)" />
         </div>
-    </div>
 
-    <!-- Footer Actions -->
-    <div class="panel__footer">
-        <button class="btn btn--decline-all" (click)="onDeclineAll()">
-            Decline all
-        </button>
-        <button class="btn btn--submit" [disabled]="!canSubmit()" (click)="onSubmit()">
-            Confirm choices
-        </button>
-    </div>
+        <div class="panel__footer">
+            <button class="btn btn--decline-all" (click)="onDeclineAll()">
+                Decline all
+            </button>
+            <button class="btn btn--submit" [disabled]="!canSubmit()" (click)="onSubmit()">
+                Confirm choices
+            </button>
+        </div>
+    </ng-container>
 
-    <!-- Decline All Confirmation Overlay -->
+    <!-- DETAIL VIEW -->
+    <ng-container *ngIf="view === 'detail' && selectedLocation()">
+        <app-location-detail [location]="selectedLocation()!" (back)="onBackToList()"
+            (acceptClicked)="onAcceptClicked($event)" (declineClicked)="onDeclineClicked($event)" />
+    </ng-container>
+
+    <!-- Decline All Confirmation -->
     <div class="panel__overlay" *ngIf="showDeclineAllConfirm">
         <div class="panel__confirm-dialog">
             <p>Are you sure you want to decline all open locations?</p>
@@ -42,3 +41,10 @@
         </div>
     </div>
 </aside>
+
+<!-- Dialogs -->
+<app-accept-dialog *ngIf="showAcceptDialog && selectedLocation()" [location]="selectedLocation()!"
+    (confirmed)="onAcceptConfirmed($event)" (cancelled)="onAcceptCancelled()" />
+
+<app-decline-dialog *ngIf="showDeclineDialog && dialogLocationId" [locationId]="dialogLocationId"
+    (confirmed)="onDeclineConfirmed($event)" (cancelled)="onDeclineCancelled()" />

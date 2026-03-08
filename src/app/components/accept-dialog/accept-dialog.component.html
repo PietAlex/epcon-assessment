@@ -1,0 +1,43 @@
+<div class="overlay" (click)="onCancel()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <div class="dialog__header">
+            <h3 class="dialog__title">Accept work package</h3>
+            <button class="dialog__close" (click)="onCancel()" aria-label="Close">×</button>
+        </div>
+
+        <!-- Body -->
+        <div class="dialog__body">
+            <p class="dialog__question">Are you sure you want to accept this work package?</p>
+            <p class="dialog__hint">
+                If needed, you can change the amount of screenings you are able to process as well as the deadline date.
+            </p>
+
+            <div class="dialog__fields">
+                <div class="dialog__field">
+                    <label class="dialog__label" for="dialog-screenings">Desired Screenings</label>
+                    <input class="dialog__input" type="number" id="dialog-screenings" [(ngModel)]="screenings"
+                        [min]="0" />
+                </div>
+                <div class="dialog__field">
+                    <label class="dialog__label" for="dialog-deadline">Deadline</label>
+                    <input class="dialog__input" type="date" id="dialog-deadline" [(ngModel)]="deadline" />
+                </div>
+            </div>
+
+            <div class="dialog__field dialog__field--full">
+                <label class="dialog__label" for="dialog-comment">Comments</label>
+                <input class="dialog__input" type="text" id="dialog-comment" [(ngModel)]="comment"
+                    placeholder="Optional comments" />
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="dialog__footer">
+            <button class="btn btn--cancel" (click)="onCancel()">No, cancel</button>
+            <button class="btn" [ngClass]="confirmClass" (click)="onConfirm()">
+                {{ confirmLabel }}
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,69 +1,111 @@
-<!-- Read-only view for locations already accepted by someone else -->
-<div class="detail" *ngIf="isAcceptedByOther">
-    <div class="detail__section">
-        <div class="detail__row">
-            <div class="detail__field">
-                <span class="detail__label">Accepted Screenings</span>
+<div class="detail">
+    <!-- Map snippet area -->
+    <div class="detail__map-area">
+        <button class="detail__back-btn" (click)="onBack()" aria-label="Go back">
+            <span class="detail__back-icon">←</span>
+        </button>
+    </div>
+
+    <!-- Location header -->
+    <div class="detail__header">
+        <h2 class="detail__name">{{ location.name }}</h2>
+        <div class="detail__status-row">
+            <span class="detail__status" [ngClass]="statusClass">{{ statusLabel }}</span>
+            <span class="detail__status-meta" *ngIf="statusMeta">{{ statusMeta }}</span>
+        </div>
+
+        <div class="detail__values">
+            <div class="detail__value-group">
+                <span class="detail__label">Screenings</span>
                 <span class="detail__value" [class.detail__value--modified]="hasModifiedValues">
-                    {{ acceptedScreenings }}
-                    <span class="detail__original" *ngIf="location.modifiedScreenings !== undefined">
-                        / {{ originalScreenings }}
-                    </span>
+                    {{ displayScreenings }}
                 </span>
             </div>
-            <div class="detail__field">
-                <span class="detail__label">Accepted Deadline</span>
+            <div class="detail__value-group">
+                <span class="detail__label">Deadline</span>
                 <span class="detail__value" [class.detail__value--modified]="hasModifiedValues">
-                    {{ formatDate(acceptedDeadline) }}
-                    <span class="detail__original" *ngIf="location.modifiedDeadline !== undefined">
-                        / {{ formatDate(originalDeadline) }}
-                    </span>
+                    {{ displayDeadline }}
                 </span>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Editable view for open locations -->
-<div class="detail" *ngIf="isOpen">
-    <!-- Accept / Decline buttons -->
-    <div class="detail__actions">
-        <button class="btn btn--accept" [class.btn--active]="location.userAction === 'accept'" (click)="onAccept()">
-            Accept
-        </button>
-        <button class="btn btn--decline" [class.btn--active]="location.userAction === 'decline'" (click)="onDecline()">
+    <!-- Metadata sections -->
+    <div class="detail__sections">
+        <!-- Location metadata -->
+        <div class="detail__section" *ngIf="location.metadata">
+            <button class="detail__section-header" (click)="toggleLocationMeta()">
+                <span>Location</span>
+                <span class="detail__section-chevron" [class.detail__section-chevron--open]="showLocationMeta">‹</span>
+            </button>
+            <div class="detail__section-content" *ngIf="showLocationMeta">
+                <div class="detail__meta-row" *ngIf="location.metadata.barangay">
+                    <span class="detail__meta-label">Barangay</span>
+                    <span class="detail__meta-value">{{ location.metadata.barangay }}</span>
+                </div>
+                <div class="detail__meta-row" *ngIf="location.metadata.barangayCode">
+                    <span class="detail__meta-label">Barangay Code</span>
+                    <span class="detail__meta-value">{{ location.metadata.barangayCode }}</span>
+                </div>
+                <div class="detail__meta-row" *ngIf="location.metadata.municipality">
+                    <span class="detail__meta-label">Municipality</span>
+                    <span class="detail__meta-value">{{ location.metadata.municipality }}</span>
+                </div>
+                <div class="detail__meta-row" *ngIf="location.metadata.province">
+                    <span class="detail__meta-label">Province</span>
+                    <span class="detail__meta-value">{{ location.metadata.province }}</span>
+                </div>
+                <div class="detail__meta-row" *ngIf="location.metadata.region">
+                    <span class="detail__meta-label">Region</span>
+                    <span class="detail__meta-value">{{ location.metadata.region }}</span>
+                </div>
+                <div class="detail__meta-row" *ngIf="location.metadata.island">
+                    <span class="detail__meta-label">Island</span>
+                    <span class="detail__meta-value">{{ location.metadata.island }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder sections (collapsed, non-functional) -->
+        <div class="detail__section">
+            <button class="detail__section-header" disabled>
+                <span>Demographic data</span>
+                <span class="detail__section-chevron">‹</span>
+            </button>
+        </div>
+        <div class="detail__section">
+            <button class="detail__section-header" disabled>
+                <span>Contextual data</span>
+                <span class="detail__section-chevron">‹</span>
+            </button>
+        </div>
+        <div class="detail__section">
+            <button class="detail__section-header" disabled>
+                <span>CareTB data</span>
+                <span class="detail__section-chevron">‹</span>
+            </button>
+        </div>
+        <div class="detail__section">
+            <button class="detail__section-header" disabled>
+                <span>TB Predictions</span>
+                <span class="detail__section-chevron">‹</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer actions (only for open locations) -->
+    <div class="detail__footer" *ngIf="location.status === 'open'">
+        <button class="btn btn--outline-decline" (click)="onDecline()">
             Decline
         </button>
+        <button class="btn btn--primary-accept" (click)="onAccept()">
+            Accept work package
+        </button>
     </div>
 
-    <!-- Editable fields (only shown after accepting) -->
-    <div class="detail__section" *ngIf="location.userAction === 'accept'">
-        <div class="detail__row">
-            <div class="detail__field">
-                <label class="detail__label" [attr.for]="'screenings-' + location.id">
-                    Target screenings
-                </label>
-                <input class="detail__input" type="number" [id]="'screenings-' + location.id"
-                    [value]="currentScreenings" [min]="0" (change)="onScreeningsChange($event)" />
-                <span class="detail__hint" *ngIf="hasUserModifiedScreenings">
-                    Original: {{ originalScreenings }}
-                </span>
-            </div>
-            <div class="detail__field">
-                <label class="detail__label" [attr.for]="'deadline-' + location.id">
-                    Deadline
-                </label>
-                <input class="detail__input" type="date" [id]="'deadline-' + location.id" [value]="currentDeadline"
-                    (change)="onDeadlineChange($event)" />
-                <span class="detail__hint" *ngIf="hasUserModifiedDeadline">
-                    Original: {{ formatDate(originalDeadline) }}
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Declined message -->
-    <div class="detail__declined-msg" *ngIf="location.userAction === 'decline'">
-        <p>This location will be declined when you submit.</p>
+    <!-- User comment if already acted -->
+    <div class="detail__user-comment" *ngIf="location.userComment">
+        <span class="detail__label">Your comment</span>
+        <p>{{ location.userComment }}</p>
     </div>
 </div>
